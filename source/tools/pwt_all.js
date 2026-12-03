@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:430,height:860}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:'))return r.continue();r.abort()});
+await p.goto('file:///home/claude/v2/out/lingoblox1_web.html');await p.waitForTimeout(3000);
+await p.click('#go');await p.waitForTimeout(1500);await p.click('text=فارسی');await p.waitForTimeout(1500);await p.click('.lc[data-l="en"]');await p.waitForTimeout(5000);
+for(let i=0;i<8;i++){const st=await p.evaluate(()=>{const c=document.querySelector('.obc');if(!c)return'none';const o=c.querySelector('[data-lv]');if(o){o.click();return'lv'}const g=c.querySelector('#nx');if(g){g.click();return'nx'}const q=c.querySelector('.btn.big');if(q){q.click();return'btn'}return'?'});await p.waitForTimeout(1300);if(st==='none')break}
+const langs=['ar','az','de','en','es','fr','hi','it','ja','ko','pt','ru','tr','zh'];const out={};
+for(const L of langs){out[L]=await p.evaluate(async(L)=>{try{const R=RM2;R.ST.src='fa';R.ST.tgt=L;await R.loadPack(L);await R.loadPack('fa');const m=await R.trLoad();if(!m)return 'no tr';let hit=0,tot=0,dup=0,empty=0;R.allC().filter(c=>R.W(L,c)).slice(0,600).forEach(c=>{const seen=new Set();R.sentPairs(c,3).forEach(q=>{tot++;const f=R.fill(q.x);if(!f||!f.trim())empty++;if(seen.has(f))dup++;seen.add(f);if(q.ts)hit++})});return{hit,tot,dup,empty}}catch(e){return 'ERR '+e.message}},L)}
+console.log(JSON.stringify(out));
+console.log('errs',errs);await b.close()})()
